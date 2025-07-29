@@ -35,7 +35,7 @@ async def setup_welcome_channel(guild):
             inline=False
         )
 
-        embed_setup.set_footer(text="Une fois ces étapes complétées, votre bot sera prêt à l'emploi ! 🚀")
+        embed_setup.set_footer(text="Une fois ces étapes complétées, votre bot sera prêt à l'emploi ! 🚀\n‼️⚠️ Pensez à definir les permission du bot dans `Paramètre du server > intégrations > CeasarP gérer`⚠️‼️")
 
         await channel.send(embed=embed_setup)
         print(f"Message envoyé dans le canal {channel.id} sur le serveur {guild.id}")

@@ -1,88 +1,57 @@
 import discord
 from discord.ext import commands
-from utils.utils import get_db_connection  # Fonction de connexion à la BDD
-from events.setup_channel import setup_welcome_channel  # Import de la fonction utilitaire
+import json
+import os
+from events.setup_channel import setup_welcome_channel  # 👈 Import du setup du canal
 
-class BotJoinServer(commands.Cog):
+class GuildEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self.server_data = self.load_server_data()
+
+    def load_server_data(self):
+        if os.path.exists('data/servers.json'):
+            with open('data/servers.json', 'r') as f:
+                return json.load(f)
+        return {}
+
+    def save_server_data(self):
+        with open('data/servers.json', 'w') as f:
+            json.dump(self.server_data, f, indent=4)
 
     @commands.Cog.listener()
     async def on_guild_join(self, guild):
-        """Quand le bot rejoint un serveur"""
-        try:
-            conn = get_db_connection()
-            cursor = conn.cursor()
+        server_id = str(guild.id)
+        owner_id = guild.owner_id
 
-            # Création de la table si elle n'existe pas
-            create_table_query = """
-            CREATE TABLE IF NOT EXISTS servers (
-                server_id BIGINT PRIMARY KEY,
-                owner_id BIGINT NOT NULL,
-                welcome_channel_id BIGINT NULL,
-                log_channel_id BIGINT NULL,
-                film_id BIGINT NULL,
-                first_msg BOOLEAN DEFAULT FALSE,
-                fondateur_id BIGINT NULL,
-                admin_id BIGINT NULL,
-                modo_id BIGINT NULL,
-                membreplus_id BIGINT NULL,
-                membre_id BIGINT NULL
-            );
-            """
-            cursor.execute(create_table_query)
-            conn.commit()
+        # Vérifier si le serveur est déjà dans les données
+        if server_id not in self.server_data:
+            self.server_data[server_id] = {
+                'owner_id': owner_id,
+                'welcome_channel_id': None,
+                'log_channel_id': None,
+                'film_id': None,
+                'first_msg': False,
+                'fondateur_id': None,
+                'admin_id': None,
+                'modo_id': None,
+                'membreplus_id': None,
+                'membre_id': None
+            }
+            self.save_server_data()
+            print(f'✅ Serveur ajouté : {server_id} avec propriétaire {owner_id}')
 
-            # Vérifier si le serveur est déjà enregistré
-            cursor.execute("SELECT COUNT(*) FROM servers WHERE server_id = %s", (guild.id,))
-            exists = cursor.fetchone()[0] > 0
-
-            if not exists:
-                # Insérer les infos du serveur
-                insert_query = """
-                INSERT INTO servers (server_id, owner_id) VALUES (%s, %s)
-                """
-                cursor.execute(insert_query, (guild.id, guild.owner.id))
-                conn.commit()
-
-            # Vérifier si le message de setup a déjà été envoyé
-            cursor.execute("SELECT first_msg FROM servers WHERE server_id = %s", (guild.id,))
-            first_msg = cursor.fetchone()[0]
-
-            if not first_msg:
-                await setup_welcome_channel(guild)  # Déplacement dans setup_channel.py
-
-                # Mettre à jour 'first_msg' à True
-                cursor.execute("UPDATE servers SET first_msg = TRUE WHERE server_id = %s", (guild.id,))
-                conn.commit()
-
-        except Exception as e:
-            print(f"Erreur lors de l'ajout du serveur {guild.id} : {e}")
-
-        finally:
-            cursor.close()
-            conn.close()
-
-        print(f"Serveur ajouté : {guild.id} avec propriétaire {guild.owner.id}")
+            # Appeler la fonction pour créer le canal et envoyer le message
+            await setup_welcome_channel(guild)  # 👈 Ajout ici
 
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
-        """Quand le bot quitte un serveur"""
-        try:
-            conn = get_db_connection()
-            cursor = conn.cursor()
+        server_id = str(guild.id)
 
-            cursor.execute("DELETE FROM servers WHERE server_id = %s", (guild.id,))
-            conn.commit()
-
-            print(f"Serveur supprimé de la base de données : {guild.id}")
-
-        except Exception as e:
-            print(f"Erreur lors de la suppression du serveur {guild.id} : {e}")
-
-        finally:
-            cursor.close()
-            conn.close()
+        if server_id in self.server_data:
+            del self.server_data[server_id]
+            self.save_server_data()
+            print(f'❌ Serveur supprimé : {server_id}')
 
 async def setup(bot):
-    await bot.add_cog(BotJoinServer(bot))
+    await bot.add_cog(GuildEvents(bot))

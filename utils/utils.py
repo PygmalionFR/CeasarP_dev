@@ -10,6 +10,13 @@ load_dotenv()  # Charge les variables d'environnement
 def get_db_connection():
     import mysql.connector
 
+    print("🔍 DEBUG: Connexion à la base de données avec ces infos :")
+    print(f"  ➤ Hôte : {os.getenv('DB_HOST')}")
+    print(f"  ➤ Port : {os.getenv('DB_PORT')}")
+    print(f"  ➤ Utilisateur : {os.getenv('DB_USER')}")
+    print(f"  ➤ Mot de passe : {'(caché)' if os.getenv('DB_PASSWORD') else '❌ MANQUANT'}")
+    print(f"  ➤ Nom BDD : {os.getenv('DB_NAME')}")
+
     return mysql.connector.connect(
         host=os.getenv("DB_HOST"),
         port=int(os.getenv("DB_PORT")),  # Assure-toi que le port est un entier
@@ -17,6 +24,7 @@ def get_db_connection():
         password=os.getenv("DB_PASSWORD"),
         database=os.getenv("DB_NAME")
     )
+
 
 def create_xp_card(user, level, xp, max_xp):
     """Crée une carte d'XP avec la photo de profil du membre, son nom, son niveau et une barre de progression."""

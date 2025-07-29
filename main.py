@@ -18,6 +18,10 @@ async def load_extensions():
         if filename.endswith('.py') and filename != '__init__.py':
             await bot.load_extension(f'commands.{filename[:-3]}')
 
+    for filename in os.listdir('./game'):
+        if filename.endswith('.py') and filename != '__init__.py':
+            await bot.load_extension(f'game.{filename[:-3]}')
+
     for filename in os.listdir('./events'):
         if filename.endswith('.py') and filename != '__init__.py':
             await bot.load_extension(f'events.{filename[:-3]}')
