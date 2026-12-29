@@ -18,10 +18,6 @@
 |    |—— niveau.py
 |    |—— purge.py
 |    |—— resetxp.py
-|    |—— setlog.py
-|    |—— setrole.py
-|    |—— setwelcome.py
-|    |—— setxplog.py
 |    |—— shifumi.py
 |    |—— slap.py
 |    |—— test.py

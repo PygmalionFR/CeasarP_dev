@@ -20,18 +20,17 @@ async def setup_welcome_channel(guild):
         )
 
         embed_setup.add_field(
-            name="1️⃣ Configurer les canaux de logs",
+            name="1️⃣ Choisir les salons",
             value=(
-                "1.1 • **/setxplog** → Canal pour les logs d'XP.\n"
-                "1.2 • **/setwelcome** → Canal pour les messages de bienvenue.\n"
-                "1.3 • **/setlog** → Canal pour les logs du serveur."
+                "Sur l'interface web du bot, onglet **Configuration** :\n"
+                "messages de bienvenue, logs, passages de niveau et jeux gratuits."
             ),
             inline=False
         )
 
         embed_setup.add_field(
             name="2️⃣ Définir les 5 rôles : **Fondateur**, **Admin**, **Modérateur**, **MembrePlus**, **Membre**",
-            value="Utilisez **/setrole** pour attribuer les rôles aux membres.\n‼️⚠️ Assurez-vous que ces rôles existent avant d’exécuter la commande ! ⚠️‼️",
+            value="Au même endroit, choisissez le rôle Discord qui correspond à chacun.\n‼️⚠️ Créez d'abord ces rôles sur le serveur ! ⚠️‼️",
             inline=False
         )
 

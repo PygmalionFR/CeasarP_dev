@@ -3,28 +3,6 @@ from PIL import Image, ImageDraw, ImageFont
 import io
 import requests
 import os
-from dotenv import load_dotenv
-
-load_dotenv()  # Charge les variables d'environnement
-
-def get_db_connection():
-    import mysql.connector
-
-    print("🔍 DEBUG: Connexion à la base de données avec ces infos :")
-    print(f"  ➤ Hôte : {os.getenv('DB_HOST')}")
-    print(f"  ➤ Port : {os.getenv('DB_PORT')}")
-    print(f"  ➤ Utilisateur : {os.getenv('DB_USER')}")
-    print(f"  ➤ Mot de passe : {'(caché)' if os.getenv('DB_PASSWORD') else '❌ MANQUANT'}")
-    print(f"  ➤ Nom BDD : {os.getenv('DB_NAME')}")
-
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST"),
-        port=int(os.getenv("DB_PORT")),  # Assure-toi que le port est un entier
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
-    )
-
 
 def create_xp_card(user, level, xp, max_xp):
     """Crée une carte d'XP avec la photo de profil du membre, son nom, son niveau et une barre de progression."""
@@ -35,7 +13,7 @@ def create_xp_card(user, level, xp, max_xp):
 
     # Télécharger la photo de profil de l'utilisateur
     avatar_url = str(user.avatar.url) if user.avatar else str(user.default_avatar.url)
-    avatar_response = requests.get(avatar_url)
+    avatar_response = requests.get(avatar_url, timeout=10)
     avatar_image = Image.open(io.BytesIO(avatar_response.content))
 
     # Redimensionner la photo de profil
@@ -48,7 +26,7 @@ def create_xp_card(user, level, xp, max_xp):
     draw = ImageDraw.Draw(base_image)
 
     # Charger la police avec un chemin absolu
-    font_path = os.path.abspath("utils/Teko-bold.ttf")
+    font_path = os.path.abspath("utils/Teko-Bold.ttf")
     try:
         font = ImageFont.truetype(font_path, 90)
     except IOError:

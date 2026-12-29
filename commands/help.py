@@ -1,98 +1,86 @@
 import discord
-import json
-import os
 from discord import app_commands
 from discord.ext import commands
+from utils import db
 
-# Définition du chemin du fichier JSON
-SERVERS_FILE = "data/servers.json"
+# Ordre d'affichage. Le rôle requis n'est pas écrit ici : il est lu sur la commande elle-même.
+COMMANDES_STAFF = {
+    # Fondateur
+    "testgame": "Force l'envoi des jeux gratuits",
+    "resetxp": "Réinitialise l'XP des utilisateurs",
+    "purge": "Supprime tous les messages d’un canal",
+    # Fondateur et Admin
+    "ban": "Bannit un utilisateur du serveur",
+    "unban": "Débannit un utilisateur",
+    "bca": "Envoie un message de broadcast (Admin)",
+    # Fondateur, Admin et Modo
+    "bc": "Envoie un message de broadcast",
+    "clear": "Supprime un nombre défini de messages",
+}
+
+COMMANDES_MEMBRES = {
+    # Informations
+    "help": "Affiche cette aide",
+    "info": "Affiche les informations du serveur",
+    "botinfo": "Affiche les informations sur le bot",
+    "niveau": "Affiche ton niveau et ta progression",
+    # Outils
+    "timer": "Définit un minuteur",
+    "tirage_au_sort": "Effectue un tirage au sort",
+    "diffusion": "Permet de programmer une diffusion avec heure, lieu et image",
+    # Jeux et fun
+    "invocation": "Invoque un utilisateur",
+    "gifle": "Donne une gifle à un utilisateur",
+    "justeprix": "Joue au jeu du Juste Prix",
+    "shifumi": "Joue à pierre, feuille, ciseaux",
+    "roulette_russe": "Joue à la roulette russe, seul ou contre un membre",
+}
+
+PERMISSIONS = {
+    "administrator": "Administrateur",
+    "ban_members": "Bannir des membres",
+    "manage_channels": "Gérer les salons",
+    "manage_guild": "Gérer le serveur",
+    "manage_messages": "Gérer les messages",
+    "mention_everyone": "Mentionner everyone",
+}
 
 
-def load_servers():
-    """Charge les serveurs depuis le fichier JSON."""
-    if not os.path.exists(SERVERS_FILE):
-        return {}
-
-    with open(SERVERS_FILE, "r", encoding="utf-8") as file:
-        try:
-            return json.load(file)
-        except json.JSONDecodeError:
-            print("❌ Erreur : Impossible de lire le fichier JSON. Réinitialisation...")
-            return {}
-
-
-def get_server_roles(server_id):
-    """Récupère les rôles du serveur depuis le fichier JSON."""
-    servers = load_servers()
-    return servers.get(str(server_id), {}).get("fondateur_id"), \
-        servers.get(str(server_id), {}).get("admin_id"), \
-        servers.get(str(server_id), {}).get("modo_id"), \
-        servers.get(str(server_id), {}).get("membreplus_id"), \
-        servers.get(str(server_id), {}).get("membre_id")
+def acces(commande, reglages):
+    """Rôles requis, ou la règle appliquée tant que ces rôles ne sont pas définis."""
+    regle = next((c for c in commande.checks if hasattr(c, "champs")), None)
+    if regle is None or (regle.defaut is None and not reglages.get("membre_id")):
+        return "Tout le monde"
+    roles = [f"<@&{reglages[c]}>" for c in regle.champs if reglages.get(c)]
+    return ", ".join(roles) or f"Permission « {PERMISSIONS[regle.defaut]} »"
 
 
 class Help(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    def creer_embed(self, titre, description, couleur, commandes, reglages):
+        embed = discord.Embed(title=titre, description=description, color=couleur)
+        for nom, texte in commandes.items():
+            commande = self.bot.tree.get_command(nom)
+            if commande:
+                embed.add_field(
+                    name=f"/{nom}",
+                    value=f"**Description :** {texte}\n**Rôle requis :** {acces(commande, reglages)}",
+                    inline=False
+                )
+        return embed
+
     @app_commands.command(name="help", description="Affiche l'aide pour toutes les commandes")
+    @app_commands.guild_only()
     async def help_slash(self, interaction: discord.Interaction):
-        server_id = interaction.guild.id
-        fonda, admin, modo, membreplus, membre = get_server_roles(server_id)  # Correction ici
-
-        admin_commands = [
-            {"command": "/setxplog", "description": "Définit un canal pour les logs d'XP", "role": f"<@&{fonda}>"},
-            {"command": "/setwelcome", "description": "Définit le canal des messages de bienvenue","role": f"<@&{fonda}>"},
-            {"command": "/setlog", "description": "Définit un canal pour les logs", "role": f"<@&{fonda}>"},
-            {"command": "/setrole", "description": "Assigne un rôle à un grade", "role": f"<@&{fonda}>"},
-            {"command": "/resetxp", "description": "Réinitialise l'XP des utilisateurs", "role": f"<@&{fonda}>"},
-            {"command": "/purge", "description": "Supprime tous les messages d’un canal", "role": f"<@&{fonda}>"},
-            {"command": "/ban", "description": "Bannit un utilisateur du serveur", "role": f"<@&{fonda}>, <@&{admin}>"},
-            {"command": "/unban", "description": "Débannit un utilisateur", "role": f"<@&{fonda}>, <@&{admin}>"},
-            {"command": "/bca", "description": "Envoie un message de broadcast (Admin)","role": f"<@&{fonda}>, <@&{admin}>"},
-            {"command": "/bc", "description": "Envoie un message de broadcast","role": f"<@&{fonda}>, <@&{admin}>, <@&{modo}>"},
-            {"command": "/clear", "description": "Supprime un nombre défini de messages","role": f"<@&{fonda}>, <@&{admin}>, <@&{modo}>"}
-        ]
-
-        user_commands = [
-            {"command": "/film", "description": "Permet de programmer une diffusion avec heure, lieu et image","role": f"<@&{membreplus}>, <@&{membre}>"},
-            {"command": "/slap", "description": "Donne une gifle à un utilisateur","role": f"<@&{membreplus}>, <@&{membre}>"},
-            {"command": "/invocation", "description": "Invoque un utilisateur","role": f"<@&{membreplus}>, <@&{membre}>"},
-            {"command": "/justeprix", "description": "Joue au jeu du Juste Prix","role": f"<@&{membreplus}>, <@&{membre}>"},
-            {"command": "/timer", "description": "Définit un minuteur", "role": f"<@&{membreplus}>, <@&{membre}>"},
-            {"command": "/tirage_au_sort", "description": "Effectue un tirage au sort","role": f"<@&{membreplus}>, <@&{membre}>"},
-            {"command": "/info", "description": "Affiche les informations du serveur","role": f"<@&{membreplus}>, <@&{membre}>"},
-            {"command": "/botinfo", "description": "Affiche les informations sur le bot","role": f"<@&{membreplus}>, <@&{membre}>"}
-        ]
-
-        # Embed pour les commandes admin
-        embed_admin = discord.Embed(
-            title="🔧 Commandes Admin",
-            description="Liste des commandes réservées aux membres du staff :",
-            color=discord.Color.red()
-        )
-        for command in admin_commands:
-            embed_admin.add_field(
-                name=command["command"],
-                value=f"**Description :** {command['description']}\n**Rôle requis :** {command['role']}",
-                inline=False
-            )
-
-        # Embed pour les autres commandes
-        embed_user = discord.Embed(
-            title="🔹 Commandes Utilisateurs",
-            description="Liste des commandes accessibles aux membres :",
-            color=discord.Color.blue()
-        )
-        for command in user_commands:
-            embed_user.add_field(
-                name=command["command"],
-                value=f"**Description :** {command['description']}\n**Rôle requis :** {command['role']}",
-                inline=False
-            )
-
-        # Envoi des embeds
-        await interaction.response.send_message(embeds=[embed_admin, embed_user])
+        reglages = await db.get_guild(interaction.guild.id)
+        await interaction.response.send_message(embeds=[
+            self.creer_embed("🔧 Commandes Admin", "Liste des commandes réservées aux membres du staff :",
+                             discord.Color.red(), COMMANDES_STAFF, reglages),
+            self.creer_embed("🔹 Commandes Utilisateurs", "Liste des commandes accessibles aux membres :",
+                             discord.Color.blue(), COMMANDES_MEMBRES, reglages),
+        ])
 
 
 async def setup(bot):

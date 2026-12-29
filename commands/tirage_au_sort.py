@@ -2,12 +2,14 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 import random
+from utils.permissions import reserve_aux_membres
 
 class TirageAuSort(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @app_commands.command(name="tirage_au_sort", description="Sélectionne de manière aléatoire une option parmi celles données.")
+    @reserve_aux_membres()
     @app_commands.describe(choices="Les options séparées par des espaces (ex: choix1,choix2,choix3).")
     async def hasard(self, interaction: discord.Interaction, choices: str):
         options = choices.split(",")  # Divise la chaîne en une liste d'options

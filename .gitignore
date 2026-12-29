@@ -2,3 +2,6 @@
 /data/xp_data.json
 /data/servers.json
 /.idea/.gitignore
+
+__pycache__/
+/.venv/

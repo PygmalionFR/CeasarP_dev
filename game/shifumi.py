@@ -2,6 +2,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 import random
+from utils.permissions import reserve_aux_membres
 
 class Shifumi(commands.Cog):
     def __init__(self, bot):
@@ -58,6 +59,7 @@ class Shifumi(commands.Cog):
                 child.disabled = True
 
     @app_commands.command(name="shifumi", description="Lance un pierre feuille ciseaux")
+    @reserve_aux_membres()
     async def shifumi_slash(self, interaction: discord.Interaction):
         view = self.MyView()
         embed = discord.Embed(title="Shifumi", color=discord.Color.green())

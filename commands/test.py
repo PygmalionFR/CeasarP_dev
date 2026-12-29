@@ -2,11 +2,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-# Importation des fonctions pour récupérer les jeux gratuits
-from utils.epic_function import get_epic_free_games
-from utils.steam_function import get_steam_free_games
-from utils.gog_function import get_gog_free_games
+from events.gamefree import get_all_free_games
 from utils.embed_freegame import create_game_embed
+from utils.permissions import roles_requis
 
 
 class TestGame(commands.Cog):
@@ -14,10 +12,12 @@ class TestGame(commands.Cog):
         self.bot = bot
 
     @app_commands.command(name="testgame", description="Force l'envoi des jeux gratuits")
+    @app_commands.guild_only()
+    @roles_requis("fondateur_id", defaut="manage_guild")
     async def test_game(self, interaction: discord.Interaction):
         await interaction.response.defer()  # Permet d'éviter un timeout de Discord pendant le traitement
 
-        free_games = get_epic_free_games() + get_steam_free_games() + get_gog_free_games()
+        free_games = await get_all_free_games()
 
         if not free_games:
             await interaction.followup.send("❌ Aucun jeu gratuit trouvé.", ephemeral=True)

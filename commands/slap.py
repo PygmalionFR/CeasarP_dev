@@ -2,12 +2,14 @@ import discord
 from PIL.ImageColor import colormap
 from discord import app_commands
 from discord.ext import commands
+from utils.permissions import reserve_aux_membres
 
 class Slap(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @app_commands.command(name="gifle", description="Donne une gifle à quelqu'un")
+    @reserve_aux_membres()
     @app_commands.describe(user="Envoie une gifle à quelqu'un")
     async def gifle(self, interaction: discord.Interaction, user: discord.Member):
         gif_path = "./gif/slap.gif"

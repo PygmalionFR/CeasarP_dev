@@ -1,17 +1,38 @@
 import os
 import asyncio
+import traceback
 from dotenv import load_dotenv
 import discord
+from discord import app_commands
 from discord.ext import commands
+from utils import db
 
-load_dotenv()
+load_dotenv(override=True)  # .env est prioritaire sur les variables déjà présentes dans le terminal
 TOKEN = os.getenv("key_test")
 
 intents = discord.Intents.default()
 intents.message_content = True
 intents.reactions = True
+intents.members = True  # Nécessaire au message de bienvenue
 
 bot = commands.Bot(command_prefix='!', intents=intents)
+
+@bot.tree.error
+async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError):
+    """Répond clairement en cas de refus et affiche les autres erreurs dans le terminal."""
+    if isinstance(error, app_commands.CheckFailure):
+        message = "❌ Tu n'as pas la permission d'utiliser cette commande."
+    else:
+        traceback.print_exception(type(error), error, error.__traceback__)
+        message = "❌ Une erreur s'est produite pendant la commande."
+
+    try:
+        if interaction.response.is_done():
+            await interaction.followup.send(message, ephemeral=True)
+        else:
+            await interaction.response.send_message(message, ephemeral=True)
+    except discord.HTTPException as e:
+        print(f"Impossible d'envoyer le message d'erreur : {e}")
 
 async def load_extensions():
     for filename in os.listdir('./commands'):
@@ -40,8 +61,15 @@ async def on_ready():
         print(e)
 
 async def main():
-    await load_extensions()
-    await bot.start(TOKEN)
+    try:
+        await db.check()
+    except Exception as e:
+        print(f"❌ Base de données inaccessible : {e}")
+        print("   Démarre WAMP, puis lance : python tools/setup_db.py")
+        return
+    async with bot:  # Prépare le bot avant les tâches de fond, et ferme proprement la connexion
+        await load_extensions()
+        await bot.start(TOKEN)
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -3,12 +3,14 @@ from discord import app_commands
 from discord.ext import commands
 import random
 import asyncio
+from utils.permissions import reserve_aux_membres
 
 class JustePrix(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @app_commands.command(name="justeprix", description="Lance le jeu du juste prix")
+    @reserve_aux_membres()
     async def justeprix_slash(self, interaction: discord.Interaction):
         prix = random.randint(1, 100)
         vie = 6

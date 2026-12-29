@@ -4,12 +4,14 @@ from discord.ext import commands
 import requests
 from io import BytesIO
 from PIL import Image, ImageOps, ImageDraw
+from utils.permissions import reserve_aux_membres
 
 class Invocation(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @app_commands.command(name="invocation", description="Invoque une entité pour un utilisateur")
+    @reserve_aux_membres()
     @app_commands.describe(user="Le membre pour lequel invoquer l'entité")
     async def invocation(self, interaction: discord.Interaction, user: discord.Member):
         # Chemin vers votre image de fond

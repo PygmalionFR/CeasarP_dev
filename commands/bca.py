@@ -1,12 +1,15 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
+from utils.permissions import roles_requis
 
 class BCA(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @app_commands.command(name="bca", description="Commande pour faire une annonce Admin")
+    @app_commands.guild_only()
+    @roles_requis("fondateur_id", "admin_id", defaut="administrator")
     @app_commands.describe(annonceadmin="Annonce")
     async def bca_slash(self, interaction: discord.Interaction, annonceadmin: str):
         embed = discord.Embed(title="**Annonce Admin**")

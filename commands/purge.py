@@ -1,44 +1,25 @@
 import discord
-import json
-import os
 from discord import app_commands
 from discord.ext import commands
-
-# Définition du chemin du fichier JSON
-SERVERS_FILE = "data/servers.json"
-
-
-def load_servers():
-    """Charge les serveurs depuis le fichier JSON."""
-    if not os.path.exists(SERVERS_FILE):
-        return {}
-
-    with open(SERVERS_FILE, "r", encoding="utf-8") as file:
-        try:
-            return json.load(file)
-        except json.JSONDecodeError:
-            print("❌ Erreur : Impossible de lire le fichier JSON. Réinitialisation...")
-            return {}
-
-
-def get_log_channel_id(server_id):
-    """Récupère l'ID du canal de log pour un serveur depuis le fichier JSON."""
-    servers = load_servers()
-    return servers.get(str(server_id), {}).get("log_channel_id")
-
+from utils import db
+from utils.permissions import roles_requis, verifier_salon
 
 class Purge(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @app_commands.command(name="purge", description="Efface tous les messages d'un salon")
+    @app_commands.guild_only()
+    @roles_requis("fondateur_id", defaut="manage_channels")
     @app_commands.describe(channel="Le salon où les messages seront supprimés")
     async def purge_slash(self, interaction: discord.Interaction, channel: discord.TextChannel = None):
+        # Vérifier aussi la permission dans le salon visé, pas seulement dans le salon actuel
+        target = channel or interaction.channel
+        verifier_salon(interaction, target, "manage_channels")
+
         await interaction.response.defer(ephemeral=True)  # Déférer la réponse pour éviter le timeout
 
-        server_id = interaction.guild.id
-        log_channel_id = get_log_channel_id(server_id)
-        log = interaction.guild.get_channel(log_channel_id) if log_channel_id else None
+        log = await db.get_log_channel(interaction.guild)
 
         if channel is None:
             channel = interaction.channel

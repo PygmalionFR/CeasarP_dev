@@ -1,12 +1,14 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
+from utils.permissions import reserve_aux_membres
 
 class Info(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @app_commands.command(name="info", description="Info du serveur")
+    @reserve_aux_membres()
     async def info_slash(self, interaction: discord.Interaction):
         server = interaction.guild
         server_name = server.name
