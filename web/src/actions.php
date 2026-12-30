@@ -28,6 +28,11 @@ function enregistrer_config(array $serveur, array $droits): void
     if ($valeurs['game_enabled'] && $valeurs['game_channel_id'] === null) {
         throw new ErreurSite('Choisis un salon pour les jeux gratuits avant de les activer.');
     }
+    $minutes = filter_var(champ('chat_minutes'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 2, 'max_range' => 1440]]);
+    if ($minutes === false) {
+        throw new ErreurSite('Le délai de relance doit être compris entre 2 et 1440 minutes.');
+    }
+    $valeurs['chat_minutes'] = $minutes;
     $sql = implode(', ', array_map(fn($c) => "$c = ?", array_keys($valeurs)));
     requete("UPDATE guilds SET $sql WHERE guild_id = ?", [...array_values($valeurs), $id]);
     flash('Configuration enregistrée. Le bot l\'utilise immédiatement.');

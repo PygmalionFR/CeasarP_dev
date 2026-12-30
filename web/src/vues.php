@@ -107,6 +107,10 @@ function vue_config(array $s, bool $roles_modifiables): void
                 <div><?php menu($nom, $salons, $s[$nom], '# ') ?></div>
             </div>
             <?php endforeach ?>
+            <div class="ligne">
+                <label for="chat_minutes">Relancer après<small>Minutes sans message, de 2 à 1440 (24 heures). Sans réponse, le bot attend 24 heures avant de recommencer.</small></label>
+                <div><input type="number" id="chat_minutes" name="chat_minutes" min="2" max="1440" required value="<?= h($s['chat_minutes']) ?>"></div>
+            </div>
             <label class="case"><input type="checkbox" name="game_enabled" value="1"<?= $s['game_enabled'] ? ' checked' : '' ?>> Annoncer les jeux gratuits</label>
         </section>
         <section class="bloc">

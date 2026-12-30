@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS guilds (
   xp_log_channel_id BIGINT UNSIGNED NULL,
   game_channel_id BIGINT UNSIGNED NULL,
   game_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  chat_channel_id BIGINT UNSIGNED NULL,
+  chat_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 60,
   fondateur_id BIGINT UNSIGNED NULL,
   admin_id BIGINT UNSIGNED NULL,
   modo_id BIGINT UNSIGNED NULL,

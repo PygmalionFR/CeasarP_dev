@@ -16,6 +16,10 @@ from dotenv import dotenv_values
 RACINE = Path(__file__).resolve().parent.parent
 ENV = RACINE / ".env"
 BASE = "ceasarp"
+NOUVELLES_COLONNES = {
+    "chat_channel_id": "BIGINT UNSIGNED NULL AFTER game_enabled",
+    "chat_minutes": "SMALLINT UNSIGNED NOT NULL DEFAULT 60 AFTER chat_channel_id",
+}
 
 
 def completer_env():
@@ -68,6 +72,14 @@ def main():
     schema = re.sub(r"--.*", "", (RACINE / "sql" / "schema.sql").read_text(encoding="utf-8"))
     for requete in filter(str.strip, schema.split(";")):
         c.execute(requete)
+
+    # Colonnes ajoutées après la première version : compléter les bases déjà créées
+    c.execute("SELECT column_name FROM information_schema.columns WHERE table_schema = %s AND table_name = 'guilds'", (base,))
+    existantes = {ligne[0] for ligne in c.fetchall()}
+    for colonne, definition in NOUVELLES_COLONNES.items():
+        if colonne not in existantes:
+            c.execute(f"ALTER TABLE guilds ADD COLUMN {colonne} {definition}")
+            print(f"Colonne ajoutée : {colonne}")
 
     serveurs, xp, jeux = lire_json("servers.json"), lire_json("xp_data.json"), lire_json("game.json")
     colonnes = ("owner_id", "welcome_channel_id", "log_channel_id", "fondateur_id",

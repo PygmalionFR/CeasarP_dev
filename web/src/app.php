@@ -13,6 +13,7 @@ const SALONS = [
     'log_channel_id'     => ['Logs de modération', 'Bans, débans, clear et purge.'],
     'xp_log_channel_id'  => ['Passages de niveau', "Les cartes d'XP y sont publiées."],
     'game_channel_id'    => ['Jeux gratuits', 'Les jeux offerts du moment.'],
+    'chat_channel_id'    => ['Relance de discussion', 'Le bot y lance une question, un sondage ou un défi quand plus personne ne parle.'],
 ];
 const ROLES = [
     'fondateur_id' => 'Fondateur', 'admin_id' => 'Admin', 'modo_id' => 'Modérateur',
